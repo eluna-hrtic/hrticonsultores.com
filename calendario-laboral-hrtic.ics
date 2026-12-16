@@ -6,25 +6,6 @@ METHOD:PUBLISH
 X-WR-CALNAME:Calendario laboral HRTIC
 X-WR-TIMEZONE:America/Lima
 BEGIN:VEVENT
-UID:grati-2026-12@hrticonsultores.com
-DTSTAMP:20260924T170000Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:Vence el pago de la gratificación de Navidad
-DESCRIPTION:Se paga en la primera quincena de diciembre\, junto con la boni
- ficación extraordinaria equivalente al aporte a EsSalud sobre la gratific
- ación.\nBase legal: Ley N.º 27735 (El Peruano\, 28/05/2002)\, art. 5\; b
- onificación extraordinaria: Ley N.º 30334 (El Peruano\, 24/06/2015)\, ar
- t. 3\nhttps://hrticonsultores.com/calendario-laboral.html
-URL:https://hrticonsultores.com/calendario-laboral.html
-TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-P3D
-DESCRIPTION:Vence el pago de la gratificación de Navidad
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:cts-banco-2027-04@hrticonsultores.com
 DTSTAMP:20260924T170000Z
 DTSTART;VALUE=DATE:20270430
