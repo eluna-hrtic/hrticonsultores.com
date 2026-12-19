@@ -1,0 +1,62 @@
+{
+ "name": "HRTIC · Lo laboral, resuelto.",
+ "short_name": "HRTIC",
+ "lang": "es-PE",
+ "description": "Gestión de personas y legislación laboral en el Perú: consultas, guías, calculadoras y Criterio HRTIC.",
+ "start_url": "/?utm_source=app",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#FAFAF8",
+ "theme_color": "#262325",
+ "icons": [
+  {
+   "src": "/icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icono-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Consulta laboral",
+   "url": "/consultas.html?utm_source=app",
+   "icons": [
+    {
+     "src": "/icono-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Calculadora de beneficios",
+   "url": "/calculadora-beneficios-sociales.html?utm_source=app",
+   "icons": [
+    {
+     "src": "/icono-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Criterio HRTIC",
+   "url": "/criterio.html?utm_source=app",
+   "icons": [
+    {
+     "src": "/icono-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

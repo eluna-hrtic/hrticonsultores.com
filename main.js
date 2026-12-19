@@ -20,7 +20,21 @@
     v.load();
     if (quieto) { v.controls = true; } else { var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); }
   }
+  // Web v1.51 (18/12/2026, decisión de Ernesto): en el celular o con «ahorro de datos» el video no se reproduce solo. Muestra el
+  // póster y un botón «Ver el video»; si la persona lo toca, se reproduce también con datos móviles.
+  var conexion = navigator.connection || {};
+  var sinAuto = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches || conexion.saveData === true;
   document.querySelectorAll("video[data-autoplay]").forEach(function (v) {
+    if (sinAuto) {
+      var caja = v.parentElement, boton = document.createElement("button");
+      boton.type = "button"; boton.className = "ver-video"; boton.setAttribute("aria-label", "Ver el video de las capacitaciones");
+      boton.innerHTML = "<span>Ver el video</span>";
+      boton.addEventListener("click", function () { boton.remove(); v.controls = true; v.muted = false;
+        v.querySelectorAll("source[data-src]").forEach(function (s) { s.src = s.getAttribute("data-src"); s.removeAttribute("data-src"); });
+        v.load(); var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+      caja.appendChild(boton);
+      return;
+    }
     if (!("IntersectionObserver" in window)) { cargarVideo(v); return; }
     var io = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); cargarVideo(v); } });
@@ -805,6 +819,7 @@
   var sits = document.querySelector("[data-situaciones]");
   if (sits) (function () {
     var botones = [];
+    function anchoDos() { return !!(window.matchMedia && window.matchMedia("(min-width: 900px)").matches); }
     Array.prototype.forEach.call(sits.querySelectorAll(".sit-titulo"), function (h) {
       var panel = h.nextElementSibling;
       if (!panel || !panel.id) return;
@@ -813,7 +828,10 @@
       while (h.firstChild) b.appendChild(h.firstChild);
       h.appendChild(b);
       panel.setAttribute("role", "region"); panel.setAttribute("aria-labelledby", b.id);
-      b.addEventListener("click", function () { abrir(panel.id); evento("situacion-" + panel.id.replace(/^sit-/, ""), "Situación de la portada"); });
+      b.addEventListener("click", function () {
+        // Web v1.51: en el celular, tocar la situación abierta la cierra (acordeón).
+        if (!anchoDos() && b.getAttribute("aria-expanded") === "true") { abrir(""); return; }
+        abrir(panel.id); evento("situacion-" + panel.id.replace(/^sit-/, ""), "Situación de la portada"); });
       botones.push(b);
     });
     if (!botones.length) return;
@@ -826,7 +844,8 @@
     }
     sits.setAttribute("data-listo", "");
     var desdeHash = function () { var x = location.hash && document.getElementById(location.hash.slice(1)); return x && x.classList.contains("sit-panel") ? x.id : ""; };
-    abrir(desdeHash() || botones[0].getAttribute("aria-controls"));
+    // Web v1.51 (18/12/2026): en el celular empiezan todas cerradas para acortar la portada; en computadora se abre la primera.
+    abrir(desdeHash() || (anchoDos() ? botones[0].getAttribute("aria-controls") : ""));
     window.addEventListener("hashchange", function () { var id = desdeHash(); if (id) abrir(id); });
     document.querySelectorAll("a[data-situacion]").forEach(function (a) {
       a.addEventListener("click", function (e) {
@@ -1023,4 +1042,117 @@
       return d;
     }, docL.mensaje);
   }
+
+  // ---------- Web v1.52 (18/12/2026) · Inicio tipo app en el celular ----------
+  // Hoja inferior con el detalle de cada situación (mismo texto de la sección «Qué hacemos, en qué plazo y con qué norma»).
+  var hoja = document.getElementById("hoja-situacion");
+  if (hoja && typeof hoja.showModal === "function") {
+    var hojaTitulo = hoja.querySelector("[data-hoja-titulo]"), hojaCuerpo = hoja.querySelector("[data-hoja-cuerpo]");
+    document.querySelectorAll("[data-hoja]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var panel = document.getElementById(a.getAttribute("data-hoja"));
+        if (!panel) return;
+        e.preventDefault();
+        var t = a.querySelector("b");
+        hojaTitulo.textContent = t ? t.textContent : "";
+        hojaCuerpo.innerHTML = panel.innerHTML;
+        hoja.showModal();
+        evento("hoja-" + a.getAttribute("data-hoja"), "Situación en el celular");
+      });
+    });
+    hoja.querySelector("[data-hoja-cerrar]").addEventListener("click", function () { hoja.close(); });
+    hoja.addEventListener("click", function (e) { if (e.target === hoja) hoja.close(); });
+  }
+  // Ruta de 3 preguntas (decisión de Ernesto: lleva a la acción que toca).
+  var ruta = document.querySelector("[data-ruta]");
+  if (ruta) (function () {
+    var ICO = {};
+    Array.prototype.forEach.call(ruta.querySelectorAll("[data-ruta-opciones] a"), function (a, i) { var s = a.querySelector("svg"); if (s) ICO[i ? "pro" : "emp"] = s.outerHTML; });
+    var paso = ruta.querySelector("[data-ruta-paso]"), preg = ruta.querySelector("[data-ruta-pregunta]"),
+        ops = ruta.querySelector("[data-ruta-opciones]"), res = ruta.querySelector("[data-ruta-resultado]"),
+        barras = ruta.querySelectorAll(".ruta-barra i"), r = {};
+    var TEMAS = {
+      emp: [["insp", "Llegó una orden de inspección de SUNAFIL", "01"], ["cont", "Contratos, planilla o jornada", "01"],
+            ["sst", "SST u hostigamiento sexual", "03"], ["sel", "Cubrir un puesto", "04"], ["otro", "Otro tema", "O"]],
+      pro: [["liq", "Liquidación o despido"], ["host", "Hostigamiento en el trabajo"], ["carr", "CV, entrevista o sueldo"], ["otro", "Otro tema"]]
+    };
+    var CUANDO = [["urg", "Es urgente: esta semana"], ["mes", "En las próximas semanas"], ["info", "Solo quiero informarme"]];
+    var INFO = { insp: ["/guia-inspeccion-sunafil.html", "Guía de la inspección de SUNAFIL"], cont: ["/ejemplos-de-entregables.html#muestra-01", "Ejemplo de matriz de hallazgos"],
+                 sst: ["https://app.hrticonsultores.com/diagnostico", "Diagnóstico laboral gratuito"], sel: ["/ejemplos-de-entregables.html#muestra-04", "Ejemplo de informe de terna"],
+                 liq: ["/calculadora-beneficios-sociales.html", "Calculadora de beneficios sociales"], host: ["/consultas.html", "Consulta laboral"],
+                 carr: ["/profesionales.html", "Servicios para profesionales"], otro: ["/guias.html", "Guías y calculadoras"] };
+    function marca(n) {
+      paso.textContent = "Su ruta · " + n + " de 3";
+      Array.prototype.forEach.call(barras, function (b, i) { b.classList.toggle("on", i < n); });
+    }
+    function boton(txt, sub, fn, ico) {
+      var b = document.createElement("button"); b.type = "button";
+      if (ico) b.innerHTML = ico; else b.className = "sin-icono";
+      var t = document.createElement("b"); t.textContent = txt; b.appendChild(t);
+      if (sub) { var s = document.createElement("small"); s.textContent = sub; b.appendChild(s); }
+      b.addEventListener("click", fn); return b;
+    }
+    function enlace(href, txt, clase) {
+      var a = document.createElement("a"); a.href = href; a.textContent = txt; a.className = "boton " + clase;
+      if (/^https?:/.test(href) && href.indexOf(location.host) < 0) { a.target = "_blank"; a.rel = "noopener"; }
+      return a;
+    }
+    function uno() {
+      r = {}; marca(1); preg.textContent = "¿Quién consulta?"; res.innerHTML = ""; ops.innerHTML = "";
+      ops.appendChild(boton("Una empresa", "Contratos, SST, SUNAFIL, selección", function () { r.quien = "emp"; dos(); }, ICO.emp));
+      ops.appendChild(boton("Un trabajador o profesional", "Liquidación, despido, carrera", function () { r.quien = "pro"; dos(); }, ICO.pro));
+    }
+    function dos() {
+      marca(2); preg.textContent = r.quien === "emp" ? "¿Qué está pasando en la empresa?" : "¿Qué necesitas resolver?"; ops.innerHTML = "";
+      TEMAS[r.quien].forEach(function (t) { ops.appendChild(boton(t[1], "", function () { r.tema = t[0]; r.cod = t[2]; tres(); })); });
+      preg.focus({ preventScroll: true });
+    }
+    function tres() {
+      marca(3); preg.textContent = "¿Para cuándo?"; ops.innerHTML = "";
+      CUANDO.forEach(function (c) { ops.appendChild(boton(c[1], "", function () { r.cuando = c[0]; fin(); })); });
+      preg.focus({ preventScroll: true });
+    }
+    function fin() {
+      ops.innerHTML = ""; marca(3); res.innerHTML = "";
+      var p = document.createElement("p"), acc = document.createElement("div"); acc.className = "acciones";
+      var info = INFO[r.tema] || INFO.otro;
+      if (r.cuando === "info") {
+        preg.textContent = "Empiece por aquí";
+        p.textContent = "Para informarse, esta es la página que responde su duda con su base legal.";
+        acc.appendChild(enlace(info[0], info[1], "boton-primario"));
+        acc.appendChild(enlace(r.quien === "emp" ? "/contacto.html" : "/consultas.html", r.quien === "emp" ? "Mejor cuéntenos su caso" : "Mejor haz una consulta", "boton-borde"));
+      } else if (r.quien === "emp" && r.tema !== "otro") {
+        preg.textContent = "Cuéntenos su caso";
+        p.textContent = r.cuando === "urg" ? "Con urgencia, escríbanos hoy por el formulario, que ya lleva el tema marcado, o por WhatsApp." : "El formulario ya lleva el tema marcado. Le decimos qué revisaríamos primero y por qué.";
+        acc.appendChild(enlace("/contacto.html?tema=" + r.cod, "Contar el caso", "boton-primario"));
+        acc.appendChild(enlace(document.querySelector(".barra-app .wsp") ? document.querySelector(".barra-app .wsp").href : "/contacto.html", "Escribir por WhatsApp", "boton-borde"));
+      } else if (r.quien === "emp") {
+        preg.textContent = "Cuéntenos su caso"; p.textContent = "Escríbanos y le decimos qué revisaríamos primero y por qué.";
+        acc.appendChild(enlace("/contacto.html?tema=O", "Contar el caso", "boton-primario"));
+      } else if (r.tema === "carr") {
+        preg.textContent = "Tu carrera, con respaldo"; p.textContent = "CV, LinkedIn, entrevistas y negociación salarial.";
+        acc.appendChild(enlace("/profesionales.html", "Ver servicios para profesionales", "boton-primario"));
+        acc.appendChild(enlace("/contacto.html?tipo=profesional", "Escribirnos", "boton-borde"));
+      } else {
+        preg.textContent = "Haz una consulta";
+        p.textContent = "Por escrito, con la norma de cada punto, o en una videollamada de 45 minutos.";
+        acc.appendChild(enlace("/consultas.html", "Ver la consulta laboral", "boton-primario"));
+        if (r.tema === "liq") acc.appendChild(enlace("/calculadora-beneficios-sociales.html", "Calcular mi liquidación", "boton-borde"));
+      }
+      var volver = document.createElement("button"); volver.type = "button"; volver.className = "ruta-volver"; volver.textContent = "← Empezar de nuevo";
+      volver.addEventListener("click", uno);
+      res.appendChild(p); res.appendChild(acc); res.appendChild(volver);
+      preg.focus({ preventScroll: true });
+      evento("ruta-" + r.quien + "-" + r.tema + "-" + r.cuando, "Ruta de 3 preguntas");
+    }
+    uno();
+    document.querySelectorAll("[data-ruta-ir]").forEach(function (a) {
+      a.addEventListener("click", function (e) { e.preventDefault(); ruta.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" }); });
+    });
+  })();
 })();
+
+// Web v1.51 (18/12/2026): web instalable. Solo en https: abierta con doble clic (file://) no registra nada.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+}
