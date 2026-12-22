@@ -1,4 +1,4 @@
-/* HRTIC · tarifario público de hrticonsultores.com. GENERADO, no editar a mano: fuente/generar_tarifario_publico.cjs desde public/tarifario.js de PRAOLIR · VERSION 2026-11-16.1 · sha256 0e205cdd36fb8932ee9936502db373c969efbd56e532c7809b005bafe1648eaf */
+/* HRTIC · tarifario público de hrticonsultores.com. GENERADO, no editar a mano: fuente/generar_tarifario_publico.cjs desde public/tarifario.js de PRAOLIR · VERSION 2026-12-22.1 · sha256 2a31a11a4cf3f4765bc0a617dcdd837c9a4649f025f38929ba2b32ea888b0e9a */
 (function (g) {
   "use strict";
   var TRAMOS = [
@@ -65,8 +65,8 @@
   var PLAN_ARCHIVO = { general: [[50, 360], [200, 720], [Infinity, 1200]], sst: 180 };
   var MODALIDADES = [
     { k: "mensual", n: "Mensual, sin permanencia", descuento: 0, meses: 1, permanencia: 0, implementacion: true },
-    { k: "perm6", n: "Mensual con contrato anual (12 meses)", descuento: 0.03, meses: 1, permanencia: 12, implementacion: false },
-    { k: "semestral", n: "Semestral adelantado (6 meses) con contrato anual", descuento: 0.06, meses: 6, permanencia: 12, implementacion: false },
+    { k: "perm6", n: "Mensual con contrato anual (12 meses)", descuento: 0.03, meses: 1, permanencia: 12, implementacion: true },
+    { k: "semestral", n: "Semestral adelantado (6 meses) con contrato anual", descuento: 0.06, meses: 6, permanencia: 12, implementacion: true },
     { k: "anual", n: "Anual adelantado (12 meses) con contrato anual", descuento: 0.10, meses: 12, permanencia: 12, implementacion: false }
   ];
   var CUOTA_MIN = { anual: 178.17, anual_impl: 137.34, mes: 186.78, mes_impl: 138.77 };
@@ -220,7 +220,7 @@
   }
   function desde() { return { sin_igv: MICRO.minimo, con_igv: r2(MICRO.minimo * (1 + IGV)) }; }
   function soles(x) { return "S/ " + Number(x).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  g.HRTarifario = { VERSION: "2026-11-16.1", MINIMO_BASE: MINIMO_BASE, SERVICIOS: SERVICIOS, servicio: servicio, TRAMOS: TRAMOS, ETIQUETAS_TRAMO: ETIQUETAS_TRAMO, MODULOS: MODULOS, PAQUETES: PAQUETES,
+  g.HRTarifario = { VERSION: "2026-12-22.1", MINIMO_BASE: MINIMO_BASE, SERVICIOS: SERVICIOS, servicio: servicio, TRAMOS: TRAMOS, ETIQUETAS_TRAMO: ETIQUETAS_TRAMO, MODULOS: MODULOS, PAQUETES: PAQUETES,
     MICRO: MICRO, IGV: IGV, INCLUIDO: INCLUIDO, IMPLEMENTACION: IMPLEMENTACION, PLAN_ARCHIVO: PLAN_ARCHIVO, planArchivo: planArchivo, PROMO_LANZAMIENTO: PROMO_LANZAMIENTO, cursos: cursos,
     cotizar: cotizar, desde: desde, tramoDe: tramoDe, normalizar: normalizar, soles: soles,
     MODALIDADES: MODALIDADES, modalidad: modalidad, propuesta: propuesta, descuentoAplicable: descuentoAplicable };

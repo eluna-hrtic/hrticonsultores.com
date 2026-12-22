@@ -48,8 +48,8 @@
     $("s-plan-nombre").textContent = r.plan + " · " + r.n + (r.n === 1 ? " trabajador" : " trabajadores");
     $("s-plan-total").textContent = "Desde " + soles(r.total);
     $("s-plan-desglose").textContent = "Al mes, con IGV. Es el precio de referencia: la propuesta final se ajusta a su operación (sedes, turnos e integraciones).";
-    // Web v1.48 (tarifario v1.48, 28/10/2026): con contrato anual la implementación es sin costo en las tres formas de pago; solo se cobra
-    // en el pago mensual sin permanencia. Los descuentos se muestran tal como los calcula el tarifario (con el margen mínimo del primer año).
+    // Tarifario 2026-12-22.1 (Ernesto, 22/12/2026): la implementación es sin costo solo con el pago anual adelantado; en las otras tres
+    // formas se paga una vez. Los descuentos se muestran tal como los calcula el tarifario (con el margen mínimo del primer año).
     var fp = $("s-plan-formas");
     if (fp && T.propuesta) {
       var formas = [], sinDescuento = [];
@@ -59,12 +59,10 @@
         if (p.descuento) formas.push("pago " + x[1] + ", " + (Math.round(p.descuento * 1000) / 10).toString().replace(".", ",") + " % menos (desde " + soles(p.cuota_con_igv) + " al mes)");
         else sinDescuento.push(x[1]);
       });
-      var mens = T.propuesta(elegidos(), n.value, "mensual"), txt = "Con contrato anual, la implementación es sin costo";
-      if (formas.length) txt += ": " + formas.join("; ");
-      if (sinDescuento.length) txt += (formas.length ? ". Sin descuento en este plan: pago " : "; en este plan no hay descuento por forma de pago (pago ") +
-        sinDescuento.join(", ") + (formas.length ? "" : ")");
-      txt += ".";
-      if (mens && mens.ok && mens.implementacion) txt += " Mes a mes sin permanencia, la implementación cuesta " + soles(mens.implementacion_con_igv) + " con IGV, pago único.";
+      var mens = T.propuesta(elegidos(), n.value, "mensual"), txt = "";
+      if (formas.length) txt = "Con contrato anual: " + formas.join("; ") + ".";
+      if (sinDescuento.length) txt += (txt ? " " : "") + "Sin descuento en este plan: pago " + sinDescuento.join(", ") + ".";
+      if (mens && mens.ok && mens.implementacion) txt += " La implementación es sin costo con el pago anual adelantado; en las otras formas cuesta " + soles(mens.implementacion_con_igv) + " con IGV, pago único.";
       fp.textContent = txt;
     }
     var regla = r.regla === "minimo" ? (r.micro ? "Incluye el monto mínimo de microempresa." : "Incluye el monto mínimo de su plan.")
