@@ -18,6 +18,33 @@
   var plan = (params.get("plan") || "").slice(0, 200);
   if (plan) campoPlan.value = plan;
 
+  /* 22/12/2026 · demostración por rubro: /demo.html?rubro=industria llega con el título, el rubro y tres temas ya marcados. Todo se puede cambiar. */
+  var RUBROS = {
+    retail: ["Retail y tiendas", "una tienda como la suya.", ["horas_extra", "contratos", "planilla"]],
+    restaurantes: ["Restaurantes", "un restaurante como el suyo.", ["tardanzas", "horas_extra", "contratos"]],
+    seguridad: ["Seguridad y vigilancia", "un servicio de seguridad como el suyo.", ["horas_extra", "contratos", "inspeccion"]],
+    limpieza: ["Limpieza y mantenimiento", "un servicio de limpieza como el suyo.", ["tardanzas", "contratos", "sst"]],
+    "contact-center": ["Contact center y cobranzas", "un contact center como el suyo.", ["tardanzas", "seleccion", "desempeno"]],
+    clinicas: ["Clínicas y laboratorios", "una clínica como la suya.", ["horas_extra", "permisos", "sst"]],
+    transporte: ["Transporte y logística", "una operación logística como la suya.", ["horas_extra", "sst", "inspeccion"]],
+    construccion: ["Construcción", "una obra como la suya.", ["planilla", "sst", "inspeccion"]],
+    industria: ["Industria y manufactura", "una planta como la suya.", ["sst", "horas_extra", "inspeccion"]],
+    servicios: ["Servicios empresariales", "una empresa como la suya.", ["contratos", "planilla", "inspeccion"]]
+  };
+  (function porRubro() {
+    var clave = (params.get("rubro") || "").toLowerCase(), x = Object.prototype.hasOwnProperty.call(RUBROS, clave) ? RUBROS[clave] : null;
+    if (!x) return;
+    var h = document.querySelector("h1"), sel = $("d-rubro");
+    if (h) {
+      h.textContent = "Vea PRAOLIR con ";
+      var s = document.createElement("span"); s.className = "script"; s.style.display = "block"; s.textContent = x[1]; h.appendChild(s);
+    }
+    if (sel) sel.value = x[0];
+    x[2].forEach(function (d) { var c = form.querySelector('input[name="dolores"][value="' + d + '"]'); if (c) c.checked = true; });
+    var ayuda = document.querySelector("#d-dolores .ayuda");
+    if (ayuda) ayuda.textContent = "Dejamos marcados tres temas de su rubro. Cámbielos si necesita otros.";
+  })();
+
   function origen() {
     try { return JSON.parse(sessionStorage.getItem("hrtic_origen") || "{}"); } catch (e) { return {}; }
   }
