@@ -343,7 +343,7 @@ ol.valores li::before { content: counter(valor, decimal-leading-zero); position:
 fieldset.campo { border: 1.5px solid var(--borde); border-radius: var(--radio-sm); padding: 14px 16px; margin: 0; }
 .opciones { display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .opcion { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; font-weight: 400; }
-.opcion input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--cian-texto); }
+.opcion input { flex: none; width: 18px; height: 18px; margin-top: 4px; accent-color: var(--cian-texto); }
 .consentimiento { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; color: var(--texto-2); }
 .consentimiento input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--cian-texto); flex: none; }
 .aviso { border-radius: var(--radio-sm); padding: 14px 16px; font-size: .92rem; }
