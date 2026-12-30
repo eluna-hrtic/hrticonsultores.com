@@ -7,7 +7,7 @@
    La UIT se toma del año en curso; si aún no está cargada, se usa la última publicada y se avisa. Todo se calcula en el navegador. */
 (function (raiz) {
   "use strict";
-  var UIT = { 2026: 5500 };  // 2026: D.S. N.º 301-2025-EF. Agregar 2027 cuando se publique su decreto.
+  var UIT = { 2026: 5500, 2027: 5700 };  // 2026: D.S. N.º 301-2025-EF. 2027: D.S. N.º 325-2026-EF. Agregar 2028 cuando se publique su decreto.
   var ESCALA = {
     micro: { cortes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], leve: [0.045, 0.05, 0.07, 0.08, 0.09, 0.11, 0.14, 0.16, 0.18, 0.23],
       grave: [0.11, 0.14, 0.16, 0.18, 0.20, 0.25, 0.29, 0.34, 0.38, 0.45], muy_grave: [0.23, 0.25, 0.29, 0.32, 0.36, 0.41, 0.47, 0.54, 0.61, 0.68] },
